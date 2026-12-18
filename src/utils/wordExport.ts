@@ -136,25 +136,19 @@ function buildRtlTable(
   });
 }
 
-function buildLogoParagraph(logoDataUrl?: string): Paragraph | null {
-  if (!logoDataUrl || !logoDataUrl.startsWith('data:image/')) return null;
+async function buildFixedLogoParagraph(): Promise<Paragraph | null> {
   try {
-    const [header, base64] = logoDataUrl.split(',');
-    if (!base64) return null;
-    const isJpeg = header.includes('image/jpeg') || header.includes('image/jpg');
-    const binaryStr = atob(base64);
-    const bytes = new Uint8Array(binaryStr.length);
-    for (let i = 0; i < binaryStr.length; i++) {
-      bytes[i] = binaryStr.charCodeAt(i);
-    }
+    const res = await fetch('/logo.jpg');
+    if (!res.ok) return null;
+    const buffer = await res.arrayBuffer();
     return new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 200, after: 200 },
+      spacing: { before: 120, after: 220 },
       children: [
         new ImageRun({
-          type: isJpeg ? 'jpg' : 'png',
-          data: bytes,
-          transformation: { width: 110, height: 110 },
+          type: 'jpg',
+          data: new Uint8Array(buffer),
+          transformation: { width: 135, height: 135 },
         }),
       ],
     });
@@ -174,7 +168,7 @@ export async function exportFeasibilityToWord(
     month: 'long',
     day: 'numeric',
   });
-  const logoParagraph = buildLogoParagraph(inputs.logoDataUrl);
+  const logoParagraph = await buildFixedLogoParagraph();
 
   const children: (Paragraph | Table)[] = [
     // ================= Cover Page =================

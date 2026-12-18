@@ -181,19 +181,13 @@ export const App: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              {inputs.logoDataUrl ? (
-                <div className="w-12 h-12 rounded-xl bg-white border border-slate-200/40 p-1 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                  <img
-                    src={inputs.logoDataUrl}
-                    alt="شعار المشروع"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              ) : (
-                <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0 mt-0.5">
-                  <Calculator className="w-6 h-6 text-amber-400" />
-                </div>
-              )}
+              <div className="w-14 h-14 rounded-xl overflow-hidden border border-sky-400/30 bg-[#0d1628] shrink-0 shadow-sm">
+                <img
+                  src="/logo.jpg"
+                  alt="Ahmed Mostafa — Business Systems & Tech Solutions"
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/25">
