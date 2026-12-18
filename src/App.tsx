@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  BookmarkPlus,
   Calculator,
   Download,
   FileSpreadsheet,
   FileText,
+  GitCompareArrows,
   Landmark,
   Moon,
   Printer,
@@ -22,12 +24,19 @@ import { normalizeInputs, PRESET_TEMPLATES, ZAGAZIG_CENTER_TEMPLATE } from './da
 import { fmtNum, fmtPct } from './utils/formatters';
 import { exportFeasibilityToExcel } from './utils/excelExport';
 import { exportFeasibilityToWord } from './utils/wordExport';
+import {
+  createSavedStudySnapshot,
+  loadSavedStudies,
+  persistSavedStudies,
+  SavedStudy,
+} from './utils/studiesStore';
 import { ChartsPanel } from './components/ChartsPanel';
 import { InputsEditor } from './components/InputsEditor';
 import { ResultsTables } from './components/ResultsTables';
 import { FinancialStatements } from './components/FinancialStatements';
+import { CompareStudies } from './components/CompareStudies';
 
-type ActiveTab = 'overview' | 'inputs' | 'scenarios' | 'statements' | 'projections';
+type ActiveTab = 'overview' | 'inputs' | 'scenarios' | 'statements' | 'projections' | 'compare';
 
 const STORAGE_KEY = 'feasibility_engine_active_study_v1';
 
@@ -43,6 +52,8 @@ export const App: React.FC = () => {
   });
 
   const [exportingWord, setExportingWord] = useState<boolean>(false);
+  const [savedStudies, setSavedStudies] = useState<SavedStudy[]>(() => loadSavedStudies());
+  const [quickSavedBanner, setQuickSavedBanner] = useState<boolean>(false);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
   const [darkMode, setDarkMode] = useState<boolean>(false);
@@ -60,6 +71,10 @@ export const App: React.FC = () => {
       // ignore storage quota errors
     }
   }, [inputs]);
+
+  useEffect(() => {
+    persistSavedStudies(savedStudies);
+  }, [savedStudies]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -90,6 +105,33 @@ export const App: React.FC = () => {
       setInputs(JSON.parse(JSON.stringify(found.data)) as FeasibilityInputs);
       resetSimulator();
     }
+  };
+
+  const handleSaveCurrentAs = (label: string) => {
+    const snap = createSavedStudySnapshot(label, inputs);
+    setSavedStudies((prev) => [snap, ...prev]);
+  };
+
+  const handleQuickSave = () => {
+    const suffix = inputs.financing.loanEnabled ? 'بقرض' : 'تمويل ذاتي';
+    handleSaveCurrentAs(`${inputs.projectName} — ${suffix} (${savedStudies.length + 1})`);
+    setQuickSavedBanner(true);
+    setTimeout(() => setQuickSavedBanner(false), 2000);
+  };
+
+  const handleLoadSavedStudy = (data: FeasibilityInputs) => {
+    setInputs(normalizeInputs(JSON.parse(JSON.stringify(data)) as Partial<FeasibilityInputs>));
+    resetSimulator();
+    setActiveTab('overview');
+  };
+
+  const handleDuplicateStudy = (study: SavedStudy) => {
+    const clone = createSavedStudySnapshot(`${study.label} (نسخة)`, study.data);
+    setSavedStudies((prev) => [clone, ...prev]);
+  };
+
+  const handleDeleteStudy = (studyId: string) => {
+    setSavedStudies((prev) => prev.filter((s) => s.studyId !== studyId));
   };
 
   const handleExportJson = () => {
@@ -169,6 +211,24 @@ export const App: React.FC = () => {
                   </option>
                 ))}
               </select>
+
+              <button
+                type="button"
+                onClick={handleQuickSave}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition cursor-pointer"
+              >
+                {quickSavedBanner ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>تم الحفظ</span>
+                  </>
+                ) : (
+                  <>
+                    <BookmarkPlus className="w-4 h-4 text-amber-300" />
+                    <span>حفظ نسخة</span>
+                  </>
+                )}
+              </button>
 
               <button
                 type="button"
@@ -487,6 +547,11 @@ export const App: React.FC = () => {
                   label: 'توقعات 5 سنوات وتحليل الحساسية',
                   icon: TrendingUp,
                 },
+                {
+                  id: 'compare',
+                  label: `دراساتي والمقارنة (${savedStudies.length})`,
+                  icon: GitCompareArrows,
+                },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -588,6 +653,17 @@ export const App: React.FC = () => {
 
         {activeTab === 'projections' && (
           <ResultsTables inputs={inputs} results={results} sectionFilter="projections" />
+        )}
+
+        {activeTab === 'compare' && (
+          <CompareStudies
+            currentInputs={inputs}
+            savedStudies={savedStudies}
+            onSaveCurrentAs={handleSaveCurrentAs}
+            onLoadStudy={handleLoadSavedStudy}
+            onDuplicateStudy={handleDuplicateStudy}
+            onDeleteStudy={handleDeleteStudy}
+          />
         )}
       </main>
     </div>
