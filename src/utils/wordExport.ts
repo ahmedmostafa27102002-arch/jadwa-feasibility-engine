@@ -3,6 +3,7 @@ import {
   BorderStyle,
   Document,
   HeadingLevel,
+  ImageRun,
   Packer,
   PageBreak,
   Paragraph,
@@ -135,6 +136,33 @@ function buildRtlTable(
   });
 }
 
+function buildLogoParagraph(logoDataUrl?: string): Paragraph | null {
+  if (!logoDataUrl || !logoDataUrl.startsWith('data:image/')) return null;
+  try {
+    const [header, base64] = logoDataUrl.split(',');
+    if (!base64) return null;
+    const isJpeg = header.includes('image/jpeg') || header.includes('image/jpg');
+    const binaryStr = atob(base64);
+    const bytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+      bytes[i] = binaryStr.charCodeAt(i);
+    }
+    return new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 200, after: 200 },
+      children: [
+        new ImageRun({
+          type: isJpeg ? 'jpg' : 'png',
+          data: bytes,
+          transformation: { width: 110, height: 110 },
+        }),
+      ],
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function exportFeasibilityToWord(
   inputs: FeasibilityInputs,
   results: FeasibilityResults
@@ -146,9 +174,11 @@ export async function exportFeasibilityToWord(
     month: 'long',
     day: 'numeric',
   });
+  const logoParagraph = buildLogoParagraph(inputs.logoDataUrl);
 
   const children: (Paragraph | Table)[] = [
     // ================= Cover Page =================
+    ...(logoParagraph ? [logoParagraph] : []),
     arPara(inputs.institutionOrOwner || 'دراسة جدوى اقتصادية متكاملة', {
       bold: true,
       size: 28,

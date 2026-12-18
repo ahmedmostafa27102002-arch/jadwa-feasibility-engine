@@ -20,7 +20,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { calculateFeasibility, FeasibilityInputs } from './engine/financialModel';
-import { normalizeInputs, PRESET_TEMPLATES, ZAGAZIG_CENTER_TEMPLATE } from './data/templates';
+import {
+  CURRENCY_OPTIONS,
+  normalizeInputs,
+  PRESET_TEMPLATES,
+  ZAGAZIG_CENTER_TEMPLATE,
+} from './data/templates';
 import { fmtNum, fmtPct } from './utils/formatters';
 import { exportFeasibilityToExcel } from './utils/excelExport';
 import { exportFeasibilityToWord } from './utils/wordExport';
@@ -176,9 +181,19 @@ export const App: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0 mt-0.5">
-                <Calculator className="w-6 h-6 text-amber-400" />
-              </div>
+              {inputs.logoDataUrl ? (
+                <div className="w-12 h-12 rounded-xl bg-white border border-slate-200/40 p-1 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                  <img
+                    src={inputs.logoDataUrl}
+                    alt="شعار المشروع"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0 mt-0.5">
+                  <Calculator className="w-6 h-6 text-amber-400" />
+                </div>
+              )}
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/25">
@@ -208,6 +223,19 @@ export const App: React.FC = () => {
                 {PRESET_TEMPLATES.map((tpl) => (
                   <option key={tpl.data.id} value={tpl.data.id}>
                     قالب: {tpl.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="اختيار العملة"
+                value={inputs.currency}
+                onChange={(e) => setInputs((prev) => ({ ...prev, currency: e.target.value }))}
+                className="min-h-[40px] rounded-lg bg-slate-800/90 border border-slate-700 text-amber-300 text-xs font-bold px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+              >
+                {CURRENCY_OPTIONS.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code}
                   </option>
                 ))}
               </select>

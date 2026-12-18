@@ -42,6 +42,7 @@ export interface FeasibilityInputs {
   location: string;
   legalForm: string;
   currency: string;
+  logoDataUrl?: string;
   unitLabelSingular: string;
   unitLabelPlural: string;
 

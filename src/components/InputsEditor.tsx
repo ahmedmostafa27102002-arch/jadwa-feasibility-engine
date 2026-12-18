@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Trash2, Building2, Coins, Users, Settings2, Landmark, FileText } from 'lucide-react';
+import { Plus, Trash2, Building2, Coins, Users, Settings2, Landmark, FileText, ImagePlus, X } from 'lucide-react';
 import {
   FeasibilityInputs,
   FeasibilityResults,
@@ -7,6 +7,7 @@ import {
   ExpenseItem,
   StaffRoleItem,
 } from '../engine/financialModel';
+import { CURRENCY_OPTIONS } from '../data/templates';
 import { fmtNum } from '../utils/formatters';
 
 interface Props {
@@ -18,6 +19,25 @@ interface Props {
 export const InputsEditor: React.FC<Props> = ({ inputs, results, onChange }) => {
   const updateField = <K extends keyof FeasibilityInputs>(key: K, value: FeasibilityInputs[K]) => {
     onChange({ ...inputs, [key]: value });
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('يرجى اختيار ملف صورة (PNG أو JPG).');
+      return;
+    }
+    if (file.size > 1.5 * 1024 * 1024) {
+      alert('حجم الصورة كبير — يفضل اختيار شعار أقل من 1.5 ميجابايت.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      updateField('logoDataUrl', String(reader.result));
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   // Fixed Assets helpers
@@ -144,6 +164,60 @@ export const InputsEditor: React.FC<Props> = ({ inputs, results, onChange }) => 
               onChange={(e) => updateField('location', e.target.value)}
               className={inputCls}
             />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              العملة المستخدمة
+            </label>
+            <select
+              aria-label="العملة المستخدمة"
+              value={inputs.currency}
+              onChange={(e) => updateField('currency', e.target.value)}
+              className={`${inputCls} cursor-pointer`}
+            >
+              {CURRENCY_OPTIONS.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="lg:col-span-3">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              شعار المشروع (يظهر في الهيدر وغلاف تقرير Word و PDF)
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 min-h-[38px] px-3.5 py-2 rounded-lg border border-dashed border-sky-400 dark:border-sky-600 bg-sky-50/60 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs font-bold hover:bg-sky-100/70 transition cursor-pointer">
+                <ImagePlus className="w-4 h-4" />
+                <span>{inputs.logoDataUrl ? 'تغيير الشعار (PNG / JPG)' : 'رفع شعار المشروع (PNG / JPG)'}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                />
+              </label>
+              {inputs.logoDataUrl && (
+                <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <img
+                    src={inputs.logoDataUrl}
+                    alt="شعار المشروع"
+                    className="w-8 h-8 object-contain rounded bg-white p-0.5"
+                  />
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    تم إرفاق الشعار
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateField('logoDataUrl', undefined)}
+                    title="إزالة الشعار"
+                    className="p-1 text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

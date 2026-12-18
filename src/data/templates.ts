@@ -1,5 +1,14 @@
 import type { FeasibilityInputs } from '../engine/financialModel';
 
+export const CURRENCY_OPTIONS: { code: string; label: string }[] = [
+  { code: 'ج.م', label: 'ج.م — الجنيه المصري' },
+  { code: 'ر.س', label: 'ر.س — الريال السعودي' },
+  { code: 'د.إ', label: 'د.إ — الدرهم الإماراتي' },
+  { code: 'د.ك', label: 'د.ك — الدينار الكويتي' },
+  { code: '$', label: '$ — الدولار الأمريكي' },
+  { code: '€', label: '€ — اليورو' },
+];
+
 export const ZAGAZIG_CENTER_TEMPLATE: FeasibilityInputs = {
   id: 'zagazig-speech-center',
   projectName: 'مركز مختص بالتخاطب وتنمية المهارات وتعديل السلوك',
