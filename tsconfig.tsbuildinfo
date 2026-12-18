@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/chartspanel.tsx","./src/components/financialstatements.tsx","./src/components/inputseditor.tsx","./src/components/resultstables.tsx","./src/data/templates.ts","./src/engine/financialmodel.ts","./src/utils/excelexport.ts","./src/utils/formatters.ts","./src/utils/wordexport.ts"],"version":"5.8.3"}
