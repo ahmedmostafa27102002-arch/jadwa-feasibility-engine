@@ -1,4 +1,5 @@
 import type { FeasibilityInputs } from '../engine/financialModel';
+import { MARKET_PRESETS } from './marketTemplates';
 
 export const CURRENCY_OPTIONS: { code: string; label: string }[] = [
   { code: 'ج.م', label: 'ج.م — الجنيه المصري' },
@@ -305,6 +306,7 @@ export const PRESET_TEMPLATES: { label: string; badge: string; data: Feasibility
     badge: 'قطاع صناعي',
     data: STEEL_WORKSHOP_TEMPLATE,
   },
+  ...MARKET_PRESETS,
   {
     label: 'مشروع جديد قابل للتخصيص',
     badge: 'قالب عام',
