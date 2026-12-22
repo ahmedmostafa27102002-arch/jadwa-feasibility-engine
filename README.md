@@ -1,5 +1,6 @@
 # جدوى — أداة إعداد الجداول المالية لدراسات الجدوى (Jadwa Feasibility Engine)
 
+[![CI](https://github.com/ahmedmostafa27102002-arch/jadwa-feasibility-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedmostafa27102002-arch/jadwa-feasibility-engine/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black.svg)](https://jadwa-feasibility-engine.vercel.app)
 
@@ -33,4 +34,4 @@ npm run dev
 هذا المشروع مرخص تحت رخصة **[MIT License](LICENSE)** — راجع ملف `LICENSE` للتفاصيل.
 
 ---
-إعداد: **أحمد مصطفى (Ahmed Mostafa)** — [GitHub](https://github.com/ahmedmostafa27102002-arch)
+إعداد: **أحمد مصطفى (Ahmed Mostafa)** — [Portfolio](https://ahmedmostafa27102002-arch.github.io) · [GitHub](https://github.com/ahmedmostafa27102002-arch)
